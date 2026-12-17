@@ -49,6 +49,8 @@ class _ProfileCardScreenState extends State<ProfileCardScreen>
   static const String _graduation = '2028';
   static const String _skills = 'C, C++, Python (Basics)';
   static const String _email = 'stellavaithilingam357@gmail.com';
+  static const String _github = 'github.com/stellavaithilingam357-del';
+  static const String _location = 'Tamil Nadu, India';
   static const String _footerQuote = 'Keep Going... ♡';
 
   // Royal Blue & Sky Blue design palette
@@ -359,13 +361,38 @@ class _ProfileCardScreenState extends State<ProfileCardScreen>
                                             ),
                                           ),
                                           const SizedBox(height: 10),
-                                          _ProfileInfoRow(
+                                          ContactRow(
                                             icon: Icons.email_rounded,
                                             label: 'Email',
                                             value: _email,
                                             onTap: () => _copyToClipboard(
                                               'Email',
                                               _email,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          ContactRow(
+                                            label: 'GitHub',
+                                            value: _github,
+                                            iconBuilder: (color) => CustomPaint(
+                                              size: const Size(19, 19),
+                                              painter: _GitHubMarkPainter(
+                                                color: color,
+                                              ),
+                                            ),
+                                            onTap: () => _copyToClipboard(
+                                              'GitHub',
+                                              _github,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          ContactRow(
+                                            icon: Icons.location_on_rounded,
+                                            label: 'Location',
+                                            value: _location,
+                                            onTap: () => _copyToClipboard(
+                                              'Location',
+                                              _location,
                                             ),
                                           ),
                                           const SizedBox(height: 20),
@@ -623,8 +650,8 @@ class _HeaderCurveClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
-/// Interactive rounded row with a blue circular icon, label, and wrapped value.
-class _ProfileInfoRow extends StatefulWidget {
+/// Interactive rounded row for student profile details.
+class _ProfileInfoRow extends StatelessWidget {
   const _ProfileInfoRow({
     required this.icon,
     required this.label,
@@ -638,16 +665,77 @@ class _ProfileInfoRow extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_ProfileInfoRow> createState() => _ProfileInfoRowState();
+  Widget build(BuildContext context) {
+    return _InteractiveInfoTile(
+      icon: icon,
+      label: label,
+      value: value,
+      onTap: onTap,
+    );
+  }
 }
 
-class _ProfileInfoRowState extends State<_ProfileInfoRow> {
+/// Reusable interactive contact row with a blue circular icon, label, and value.
+class ContactRow extends StatelessWidget {
+  const ContactRow({
+    super.key,
+    this.icon,
+    this.iconBuilder,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  }) : assert(icon != null || iconBuilder != null);
+
+  final IconData? icon;
+  final Widget Function(Color color)? iconBuilder;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _InteractiveInfoTile(
+      icon: icon,
+      iconBuilder: iconBuilder,
+      label: label,
+      value: value,
+      onTap: onTap,
+    );
+  }
+}
+
+/// Shared interactive rounded tile with hover/press states and responsive sizing.
+class _InteractiveInfoTile extends StatefulWidget {
+  const _InteractiveInfoTile({
+    this.icon,
+    this.iconBuilder,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  }) : assert(icon != null || iconBuilder != null);
+
+  final IconData? icon;
+  final Widget Function(Color color)? iconBuilder;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  State<_InteractiveInfoTile> createState() => _InteractiveInfoTileState();
+}
+
+class _InteractiveInfoTileState extends State<_InteractiveInfoTile> {
   bool _isHovered = false;
   bool _isPressed = false;
 
   @override
   Widget build(BuildContext context) {
     final bool isActive = _isHovered || _isPressed;
+    final bool isCompact = MediaQuery.sizeOf(context).width < 360;
+    final double badgeSize = isCompact ? 36 : 40;
+    final double iconSize = isCompact ? 17 : 19;
+    final Color iconColor =
+        isActive ? Colors.white : _ProfileCardScreenState._royalBlue;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -665,7 +753,10 @@ class _ProfileInfoRowState extends State<_ProfileInfoRow> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 11 : 13,
+              vertical: isCompact ? 10 : 11,
+            ),
             decoration: BoxDecoration(
               color: isActive
                   ? _ProfileCardScreenState._rowHoverSurface
@@ -682,8 +773,8 @@ class _ProfileInfoRowState extends State<_ProfileInfoRow> {
                 // Blue circular icon badge
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  width: 40,
-                  height: 40,
+                  width: badgeSize,
+                  height: badgeSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isActive
@@ -695,21 +786,24 @@ class _ProfileInfoRowState extends State<_ProfileInfoRow> {
                           : _ProfileCardScreenState._skyBlue,
                     ),
                   ),
-                  child: Icon(
-                    widget.icon,
-                    size: 19,
-                    color: isActive
-                        ? Colors.white
-                        : _ProfileCardScreenState._royalBlue,
+                  child: Center(
+                    child: widget.iconBuilder != null
+                        ? widget.iconBuilder!(iconColor)
+                        : Icon(
+                            widget.icon,
+                            size: iconSize,
+                            color: iconColor,
+                          ),
                   ),
                 ),
-                const SizedBox(width: 13),
+                SizedBox(width: isCompact ? 10 : 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         widget.label,
+                        softWrap: true,
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -721,8 +815,8 @@ class _ProfileInfoRowState extends State<_ProfileInfoRow> {
                       Text(
                         widget.value,
                         softWrap: true,
-                        style: const TextStyle(
-                          fontSize: 14.2,
+                        style: TextStyle(
+                          fontSize: isCompact ? 13.5 : 14.2,
                           fontWeight: FontWeight.w700,
                           color: _ProfileCardScreenState._darkNavyText,
                           height: 1.28,

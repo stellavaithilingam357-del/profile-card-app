@@ -19,7 +19,20 @@ void main() {
     expect(find.text('7.6'), findsOneWidget);
     expect(find.text('2028'), findsOneWidget);
     expect(find.text('C, C++, Python (Basics)'), findsOneWidget);
+    expect(find.byType(ContactRow), findsNWidgets(3));
     expect(find.text('stellavaithilingam357@gmail.com'), findsOneWidget);
+    expect(find.text('github.com/stellavaithilingam357-del'), findsOneWidget);
+    expect(find.text('Tamil Nadu, India'), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_rounded), findsOneWidget);
+
+    final double emailY =
+        tester.getTopLeft(find.text('stellavaithilingam357@gmail.com')).dy;
+    final double githubY =
+        tester.getTopLeft(find.text('github.com/stellavaithilingam357-del')).dy;
+    final double locationY =
+        tester.getTopLeft(find.text('Tamil Nadu, India')).dy;
+    expect(emailY, lessThan(githubY));
+    expect(githubY, lessThan(locationY));
 
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
     expect(find.text('Keep Going... ♡'), findsOneWidget);
@@ -46,5 +59,15 @@ void main() {
     await tester.tap(find.text('stellavaithilingam357@gmail.com'));
     await tester.pumpAndSettle();
     expect(find.text('Email copied to clipboard'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('github.com/stellavaithilingam357-del'));
+    await tester.tap(find.text('github.com/stellavaithilingam357-del'));
+    await tester.pumpAndSettle();
+    expect(find.text('GitHub copied to clipboard'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Tamil Nadu, India'));
+    await tester.tap(find.text('Tamil Nadu, India'));
+    await tester.pumpAndSettle();
+    expect(find.text('Location copied to clipboard'), findsOneWidget);
   });
 }
